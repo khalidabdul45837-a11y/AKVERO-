@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#ffffff">
+  <title>HTML Preview</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f5f7fb;color:#172033}
+    body{display:flex;flex-direction:column;overflow:hidden}
+    .topbar{height:56px;flex-shrink:0;background:#fff;border-bottom:1px solid #e4e8f0;display:flex;align-items:center;gap:12px;padding:0 16px}
+    .logo{width:30px;height:30px;border-radius:8px;background:#edf2ff;color:#315bd6;display:grid;place-items:center;font-weight:800}
+    .brand{font-size:15px;font-weight:750}
+    .sub{font-size:11px;color:#758098;margin-top:1px}
+    .layout{display:flex;min-height:0;flex:1}
+    aside{width:250px;flex-shrink:0;background:#fff;border-right:1px solid #e4e8f0;padding:16px;display:flex;flex-direction:column;gap:12px}
+    .section-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7a8498;font-weight:750}
+    .upload{border:1px dashed #aebbd3;border-radius:12px;padding:18px 12px;text-align:center;background:#fafbff;transition:.15s}
+    .upload.drag{border-color:#4169e1;background:#edf2ff}
+    .upload-icon{width:38px;height:38px;margin:0 auto 10px;border-radius:11px;background:#eaf0ff;color:#315bd6;display:grid;place-items:center;font-size:20px}
+    .upload strong{font-size:13px;display:block}
+    .upload p{font-size:11px;color:#7a8498;line-height:1.5;margin:6px 0 12px}
+    button,.choose{border:0;border-radius:8px;padding:10px 12px;font:650 12px system-ui,sans-serif;cursor:pointer}
+    .choose{display:inline-block;background:#315bd6;color:#fff}
+    button.secondary{background:#f0f3f8;color:#34415a}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    input{display:none}
+    .file-card{display:none;border:1px solid #e5e9f1;border-radius:9px;padding:10px;font-size:12px;overflow-wrap:anywhere}
+    .file-name{font-weight:700}
+    .file-meta{color:#7a8498;font-size:11px;margin-top:4px}
+    .sidebar-actions{display:flex;gap:7px}
+    .sidebar-actions button{flex:1}
+    .hint{margin-top:auto;font-size:11px;line-height:1.6;color:#8a93a5}
+    .work{min-width:0;min-height:0;flex:1;display:flex;flex-direction:column;padding:14px;gap:10px}
+    .preview-head{height:42px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .preview-title{font-size:14px;font-weight:750}
+    .status{font-size:11px;color:#7a8498;margin-top:3px}
+    .head-actions{display:flex;gap:7px}
+    .head-actions button{padding:8px 10px}
+    .frame-wrap{position:relative;flex:1;min-height:0;background:#fff;border:1px solid #e0e5ee;border-radius:10px;overflow:hidden}
+    iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+    .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#8a93a5;pointer-events:none}
+    .empty-inner{max-width:300px}
+    .empty-icon{font-size:30px;margin-bottom:8px;color:#9aa7bf}
+    .empty strong{display:block;color:#4a566c;font-size:14px}
+    .empty p{font-size:12px;line-height:1.6;margin:6px 0 0}
+    @media(max-width:640px){
+      .topbar{height:50px;padding:0 12px}
+      .layout{flex-direction:column-reverse}
+      aside{width:100%;border-right:0;border-top:1px solid #e4e8f0;padding:9px 12px;gap:8px;flex-direction:row;align-items:center}
+      .section-label,.hint{display:none}
+      .upload{flex:1;min-width:0;padding:8px 10px;display:flex;align-items:center;gap:9px;text-align:left}
+      .upload-icon{width:32px;height:32px;flex-shrink:0;margin:0}
+      .upload p{display:none}
+      .upload strong{font-size:12px}
+      .choose{padding:9px 10px;white-space:nowrap}
+      .file-card{max-width:38%;padding:7px;font-size:10px}
+      .file-meta{font-size:10px}
+      .sidebar-actions{display:none}
+      .work{padding:9px;gap:7px}
+      .preview-head{height:38px}
+      .preview-title{font-size:13px}
+      .head-actions button{font-size:11px;padding:7px 8px}
+    }
+    .frame-wrap:fullscreen{border:0;border-radius:0}
+    .frame-wrap:-webkit-full-screen{border:0;border-radius:0}
+    .frame-wrap.pseudo{position:fixed;inset:0;z-index:999;border:0;border-radius:0}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">&lt;/&gt;</div>
+    <div><div class="brand">HTML Preview</div><div class="sub">Upload · Preview</div></div>
+  </header>
+  <div class="layout">
+    <aside>
+      <div class="section-label">Your file</div>
+      <div id="dropzone" class="upload">
+        <div class="upload-icon">↑</div>
+        <div style="min-width:0;flex:1">
+          <strong>HTML file upload karein</strong>
+          <p>Apni .html ya .htm file choose karein, ya yahan drop karein.</p>
+          <label for="fileInput" class="choose">Choose file</label>
+        </div>
+        <input id="fileInput" type="file" accept=".html,.htm,text/html">
+      </div>
+      <div id="fileCard" class="file-card"><div class="file-name" id="fileName"></div><div class="file-meta" id="fileMeta"></div></div>
+      <div class="sidebar-actions">
+        <button id="clearBtn" class="secondary" disabled>Clear file</button>
+      </div>
+      <div class="hint">File aapke browser mein hi process hoti hai. Server par upload nahi hoti.</div>
+    </aside>
+    <main class="work">
+      <div class="preview-head">
+        <div><div class="preview-title">Website preview</div><div class="status" id="status">Koi file select nahi hui</div></div>
+        <div class="head-actions">
+          <button id="reloadBtn" class="secondary" disabled>Reload</button>
+          <button id="newTabBtn" class="secondary" disabled>Full screen ⛶</button>
+        </div>
+      </div>
+      <div class="frame-wrap">
+        <iframe id="preview" allowfullscreen title="HTML preview" sandbox="allow-forms allow-modals allow-pointer-lock allow-popups allow-same-origin allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>
+        <div id="empty" class="empty"><div class="empty-inner"><div class="empty-icon">▱</div><strong>Website yahan dikhegi</strong><p>Side panel se HTML file upload karein. Preview is poore area mein khul jayega.</p></div></div>
+      </div>
+    </main>
+  </div>
+<script>
+(() => {
+  const input=document.getElementById('fileInput'), dropzone=document.getElementById('dropzone');
+  const preview=document.getElementById('preview'), empty=document.getElementById('empty');
+  const status=document.getElementById('status'), fileCard=document.getElementById('fileCard');
+  const fileName=document.getElementById('fileName'), fileMeta=document.getElementById('fileMeta');
+  const clearBtn=document.getElementById('clearBtn'), reloadBtn=document.getElementById('reloadBtn'), newTabBtn=document.getElementById('newTabBtn');
+  let htmlText='', name='';
+  function setStatus(t){status.textContent=t}
+  function render(){preview.srcdoc=htmlText;empty.style.display='none';setStatus('Preview ready')}
+  function loadFile(file){
+    if(!file)return;
+    if(!(/\.(html?|HTML?)$/i.test(file.name)||file.type==='text/html')){setStatus('Sirf .html ya .htm file upload karein');return}
+    // No artificial low size cap: supports large source files, subject to available device memory.
+    const reader=new FileReader();
+    setStatus('File load ho rahi hai…');
+    reader.onerror=()=>setStatus('File read nahi hui. Dobara try karein.');
+    reader.onload=()=>{
+      htmlText=String(reader.result||'');name=file.name;
+      fileName.textContent=name;
+      fileMeta.textContent=(file.size/1024).toLocaleString(undefined,{maximumFractionDigits:1})+' KB';
+      fileCard.style.display='block';clearBtn.disabled=reloadBtn.disabled=newTabBtn.disabled=false;
+      render();
+    };
+    reader.readAsText(file);
+  }
+  input.addEventListener('change',e=>{loadFile(e.target.files&&e.target.files[0]);input.value=''});
+  ['dragenter','dragover'].forEach(ev=>dropzone.addEventListener(ev,e=>{e.preventDefault();dropzone.classList.add('drag')}));
+  ['dragleave','drop'].forEach(ev=>dropzone.addEventListener(ev,e=>{e.preventDefault();dropzone.classList.remove('drag')}));
+  dropzone.addEventListener('drop',e=>loadFile(e.dataTransfer&&e.dataTransfer.files[0]));
+  clearBtn.addEventListener('click',()=>{
+    htmlText='';name='';preview.srcdoc='about:blank';empty.style.display='flex';fileCard.style.display='none';
+    clearBtn.disabled=reloadBtn.disabled=newTabBtn.disabled=true;setStatus('Koi file select nahi hui');
+  });
+  reloadBtn.addEventListener('click',()=>{if(htmlText)render()});
+  const wrap=document.querySelector('.frame-wrap');
+  const root=document.documentElement, vv=window.visualViewport;
+  const isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  function fit(){
+    const on=wrap.classList.contains('pseudo')&&vv;
+    wrap.style.height=on?vv.height+'px':'';
+    wrap.style.top=on?vv.offsetTop+'px':'';
+  }
+  function leave(){wrap.classList.remove('pseudo');fit()}
+  newTabBtn.addEventListener('click',()=>{
+    wrap.classList.add('pseudo');fit();
+    history.pushState({fs:true},'');
+    const req=root.requestFullscreen||root.webkitRequestFullscreen;
+    if(!req)return;
+    try{const p=req.call(root);if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  });
+  window.addEventListener('popstate',()=>{
+    if(!wrap.classList.contains('pseudo'))return;
+    leave();
+    if(isFs())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  });
+  ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!isFs()&&wrap.classList.contains('pseudo')){leave();if(history.state&&history.state.fs)history.back()}}));
+  if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+})();
+</script>
+</body>
+</html>
